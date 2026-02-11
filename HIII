@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins,sans-serif;
+  background:linear-gradient(-45deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+  background-size:400% 400%;
+  animation:bgMove 12s infinite;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.card,.page{
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(16px);
+  border-radius:28px;
+  padding:40px;
+  text-align:center;
+  width:min(92%,420px);
+  box-shadow:0 30px 80px rgba(0,0,0,0.3);
+}
+
+.page{display:none}
+
+h2,.bigText{
+  font-family:Playfair Display,serif;
+  color:#4a1c2f;
+}
+
+.bigText{font-size:26px;margin-bottom:10px}
+
+.buttons{position:relative;height:140px;margin-top:25px}
+
+button{
+  padding:14px 36px;
+  border-radius:40px;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  position:absolute;
+  transition:all 0.25s ease;
+}
+
+#yes,#yes2{background:linear-gradient(135deg,#ff4d6d,#ff758f);color:white;left:10%}
+#no,#no2{background:white;color:#777;left:55%}
+
+.countdown{font-size:14px;margin-top:10px;color:#a33}
+
+.shake{animation:shake 0.4s}
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-6px)}
+  100%{transform:translateX(0)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div class="card" id="page1">
+  <h2>BOOBY,<br>will you be my Valentine?</h2>
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙈</button>
+  </div>
+  <p id="sureText" style="display:none;font-weight:600">ARE YOU SURE?</p>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <div class="bigText">I'M BEGGING YOU, SAY YES</div>
+  <img src="https://media.tenor.com/9N9Y6O9tM4sAAAAi/milk-and-mocha-bear-love.gif" width="260">
+  <div class="countdown" id="timer">You have 10 seconds to say YES…</div>
+  <div class="buttons">
+    <button id="yes2">YES 💖</button>
+    <button id="no2">WHY?</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <img src="https://media.tenor.com/9b2u4QZ4g9QAAAAC/the-office-celebration.gif" width="260">
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+  <div class="bigText">I knew you’d say yes 💕</div>
+  <p>Happy Valentine’s Day,<br>my favorite human.</p>
+</div>
+
+<audio id="cry" src="https://assets.mixkit.co/sfx/preview/mixkit-crying-baby-2021.mp3"></audio>
+<audio id="heartbeat" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-loop-125.mp3" loop></audio>
+
+<script>
+const page1=page1,page2=page2,page3=page3,page4=page4;
+const yes=yes,no=no,sureText=sureText;
+let stage=0,noClicks=0,yesScale=1;
+
+no.addEventListener("mouseenter",()=>{
+ if(stage===0){
+  no.style.left=Math.random()*85+"vw";
+  no.style.top=Math.random()*85+"vh";
+ }
+});
+
+yes.addEventListener("click",()=>{
+ if(stage===0){
+  stage=1;sureText.style.display="block";yes.disabled=true;
+ }
+});
+
+no.addEventListener("click",()=>{
+ if(stage===1){
+  noClicks++;no.style.transform=`scale(${1-noClicks*0.12})`;
+  yesScale+=0.25;yes.style.transform=`scale(${yesScale})`;
+  if(noClicks===5){
+   page1.style.display="none";page2.style.display="block";
+   heartbeat.play();startTimer();
+  }
+ }
+});
+
+const no2=no2,yes2=yes2,cry=cry,heartbeat=heartbeat;
+const texts=["WHY?","DON'T YOU LOVE ME?","BAD BABY"];
+let textIndex=0,yesClicks=0,time=10,timer;
+
+no2.addEventListener("mouseenter",()=>{
+ cry.currentTime=0;cry.play();
+ no2.innerText=textIndex<texts.length?texts[textIndex++]:"PLEASE";
+ if(navigator.vibrate)navigator.vibrate(100);
+ no2.style.left=Math.random()*85+"vw";
+ no2.style.top=Math.random()*85+"vh";
+});
+
+function startTimer(){
+ timer=setInterval(()=>{
+  time--;timerEl.innerText=`You have ${time} seconds to say YES…`;
+  if(time===0){
+   page2.classList.add("shake");
+   time=5;
+  }
+ },1000);
+}
+
+const timerEl=document.getElementById("timer");
+
+yes2.addEventListener("click",()=>{
+ if(navigator.vibrate)navigator.vibrate(200);
+ yesClicks++;yes2.style.transform=`scale(${1+yesClicks*0.45})`;
+ if(yesClicks===3){
+  clearInterval(timer);heartbeat.pause();
+  page2.style.display="none";page3.style.display="block";
+  confetti({particleCount:400,spread:180});
+  setTimeout(()=>{
+   page3.style.display="none";page4.style.display="block";
+  },2500);
+ }
+});
+</script>
+
+</body>
+</html>
